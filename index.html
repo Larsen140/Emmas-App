@@ -542,6 +542,24 @@ nav.tabs{isolation:isolate}
 .thumb{flex:none;width:46px;height:46px;border-radius:12px;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
 .thumb img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;opacity:0;transition:opacity .3s}.thumb img.da{opacity:1}
 .shop-row .thumb{width:54px;height:54px}
+
+.day.ferien{background:color-mix(in srgb,#2fb3a5 22%,transparent);border-radius:12px}
+.day.ferien.fv{border-top-left-radius:0;border-bottom-left-radius:0}
+.day.ferien.fn{border-top-right-radius:0;border-bottom-right-radius:0}
+.cal-grid{column-gap:0}
+.day.feiertag{color:#d9463b;font-weight:900}
+.day.feiertag::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#d9463b}
+.day.sel.ferien,.day.sel{background:var(--accent)}
+.day.sel.feiertag{color:var(--accent-ink)}
+.cal-legende{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.cal-legende span{display:inline-flex;align-items:center;gap:5px}
+.lg-f{width:14px;height:10px;border-radius:4px;background:color-mix(in srgb,#2fb3a5 45%,transparent)}
+.lg-t{width:8px;height:8px;border-radius:50%;background:#d9463b}
+.cal-next{margin-left:auto;color:color-mix(in srgb,#2fb3a5 70%,var(--text))}
+.ferien-info{display:grid;gap:8px;padding:12px 14px;background:linear-gradient(135deg,color-mix(in srgb,#2fb3a5 16%,var(--card)),var(--card))}
+.ferien-info div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.fi-e{grid-row:span 2;font-size:24px}
+.ferien-info b{font-size:15px}.ferien-info small{color:var(--muted);font-weight:700;font-size:12px}
 </style>
 </head>
 <body>
@@ -557,8 +575,8 @@ nav.tabs{isolation:isolate}
 <script>
 'use strict';
 /* ---------- Grundlagen ---------- */
-const VERSION='2.12';
-const BUILD='2026-11-24-1615'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
+const VERSION='2.13';
+const BUILD='2026-11-29-2230'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
 const KEY='emmas-planner-v1';
 const DEFAULT_REPO='Larsen140/emmas-app-daten';
 const LAEDEN={aldi:['Aldi Süd','#2f62b3'],lidl:['Lidl','#e3a600'],hit:['HIT','#e05a2b'],edeka:['Edeka','#2b7f8f'],rewe:['REWE','#c41a2a'],dm:['dm','#7a52a8'],rossmann:['Rossmann','#c0306f'],orterer:['Orterer','#1f7a3d'],netto:['Netto','#f5c400']};
@@ -582,6 +600,9 @@ const GLOWS={aus:'Aus',sanft:'Sanft',akzent:'Akzent',sonne:'Sonnenuntergang',pas
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 const EV_COLORS=['#a8754f','#c06b7a','#6a8c66','#8770b4','#c38419','#4f86b0'];
 const UPDATES=[
+  {v:'2.13',d:'29.11.2026',t:'Ferien im Kalender',items:[
+    ['Neu','Im Kalender siehst du jetzt die Schulferien in Bayern (türkis) und die Feiertage (rot) bis 2030.'],
+    ['Neu','Unter dem Kalender steht, wann die nächsten Ferien anfangen. Tippst du auf einen Tag, siehst du welche Ferien oder welcher Feiertag es ist.']]},
   {v:'2.12',d:'18.11.2026',t:'Netto ist dabei',items:[
     ['Neu','Netto Marken-Discount ist jetzt ein eigener Laden: alle Prospekt-Angebote der Filiale in Großhadern, auf der Einkaufsliste, im Einkaufsmodus, in der Standort-Erkennung und mit Payback-Erinnerung.']]},
   {v:'2.11',d:'16.11.2026',t:'Produktbilder überall',items:[
@@ -2038,22 +2059,45 @@ function occurs(e,d){if(e.date===d)return true;if(!e.rep||d<e.date)return false;
 function nextOcc(e,from){if(!e.rep)return e.date>=from?e.date:null;let d=new Date((e.date>from?e.date:from)+'T12:00');for(let i=0;i<400;i++){const ds=iso(d);if(occurs(e,ds))return ds;d.setDate(d.getDate()+1)}return null}
 const REP={w:'wöchentlich',m:'monatlich',y:'jährlich'};
 function evOn(d){return S.termine.filter(e=>occurs(e,d)).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
+
+/* ----- Schulferien & Feiertage Bayern ----- */
+// Quelle: Bayerisches Kultusministerium (km.bayern.de) / Ferienkalender. "Pfingstferien" = alle Ferientage zwischen Ostern und Sommer.
+const FERIEN=[
+  ['Weihnachtsferien','2025-12-22','2026-01-05'],['Frühjahrsferien','2026-02-16','2026-02-20'],['Osterferien','2026-03-30','2026-04-10'],['Pfingstferien','2026-05-26','2026-06-05'],['Sommerferien','2026-08-03','2026-09-14'],
+  ['Herbstferien','2026-11-02','2026-11-06'],['Buß- und Bettag (schulfrei)','2026-11-18','2026-11-18'],['Weihnachtsferien','2026-12-24','2027-01-08'],
+  ['Frühjahrsferien','2027-02-08','2027-02-12'],['Osterferien','2027-03-22','2027-04-02'],['Pfingstferien','2027-05-18','2027-05-28'],['Sommerferien','2027-08-02','2027-09-13'],
+  ['Herbstferien','2027-11-02','2027-11-05'],['Buß- und Bettag (schulfrei)','2027-11-17','2027-11-17'],['Weihnachtsferien','2027-12-24','2028-01-07'],
+  ['Frühjahrsferien','2028-02-28','2028-03-03'],['Osterferien','2028-04-10','2028-04-21'],['Pfingstferien','2028-06-06','2028-06-16'],['Sommerferien','2028-07-31','2028-09-11'],
+  ['Herbstferien','2028-10-30','2028-11-03'],['Buß- und Bettag (schulfrei)','2028-11-22','2028-11-22'],['Weihnachtsferien','2028-12-23','2029-01-05'],
+  ['Frühjahrsferien','2029-02-12','2029-02-16'],['Osterferien','2029-03-26','2029-04-06'],['Pfingstferien','2029-05-22','2029-06-01'],['Sommerferien','2029-07-30','2029-09-10'],
+  ['Herbstferien','2029-10-29','2029-11-02'],['Buß- und Bettag (schulfrei)','2029-11-21','2029-11-21'],['Weihnachtsferien','2029-12-24','2030-01-04']];
+function ostern(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
+const FT_CACHE={};
+function feiertage(y){if(FT_CACHE[y])return FT_CACHE[y];const o=ostern(y),r=(n)=>{const d=new Date(o);d.setDate(d.getDate()+n);return iso(d)};
+  return FT_CACHE[y]={[`${y}-01-01`]:'Neujahr',[`${y}-01-06`]:'Heilige Drei Könige',[r(-2)]:'Karfreitag',[r(1)]:'Ostermontag',[`${y}-05-01`]:'Tag der Arbeit',[r(39)]:'Christi Himmelfahrt',[r(50)]:'Pfingstmontag',[r(60)]:'Fronleichnam',[`${y}-08-15`]:'Mariä Himmelfahrt',[`${y}-10-03`]:'Tag der Deutschen Einheit',[`${y}-11-01`]:'Allerheiligen',[`${y}-12-25`]:'1. Weihnachtstag',[`${y}-12-26`]:'2. Weihnachtstag'}}
+function feiertagAm(ds){return S.settings.ferien===false?null:feiertage(+ds.slice(0,4))[ds]||null}
+function ferienAm(ds){if(S.settings.ferien===false)return null;return FERIEN.find(f=>f[1]<=ds&&ds<=f[2])||null}
+function ferienKurz(f){const o={day:'numeric',month:'numeric'};return f[1]===f[2]?fmtDate(f[1],{weekday:'short',...o}):`${fmtDate(f[1],o)}–${fmtDate(f[2],o)}`}
+function naechsteFerien(t){return FERIEN.find(f=>f[2]>=t&&!/Buß/.test(f[0]))}
 function vTermine(){
   const y=calMonth.getFullYear(),m=calMonth.getMonth();
   const first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const t=todayIso();let cells='';
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=iso(d),evs=evOn(ds);
-    cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${ds===t?'today':''} ${ds===calSel?'sel':''}" data-act="sel-day" data-d="${ds}" aria-label="${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}${evs.length?', '+evs.length+' Termine':''}">${d.getDate()}${evs.length?`<span class="dots">${evs.slice(0,3).map(e=>`<i style="background:${ds===calSel?'currentColor':e.color}"></i>`).join('')}</span>`:''}</button>`;
+    const fe=ferienAm(ds),ft=feiertagAm(ds),fv=fe&&ferienAm(iso(new Date(d.getTime()-864e5)))===fe&&(i%7)!==0,fn=fe&&ferienAm(iso(new Date(d.getTime()+864e5)))===fe&&(i%7)!==6;
+    cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${ds===t?'today':''} ${ds===calSel?'sel':''} ${fe?'ferien'+(fv?' fv':'')+(fn?' fn':''):''} ${ft?'feiertag':''}" data-act="sel-day" data-d="${ds}" aria-label="${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}${ft?', '+ft:''}${fe?', '+fe[0]:''}${evs.length?', '+evs.length+' Termine':''}">${d.getDate()}${evs.length?`<span class="dots">${evs.slice(0,3).map(e=>`<i style="background:${ds===calSel?'currentColor':e.color}"></i>`).join('')}</span>`:''}</button>`;
     if(i===34&&new Date(start.getTime()+35*864e5).getMonth()!==m)break;}
   const evRow=e=>`<div class="ev" data-act="edit-ev" data-id="${e.id}"><i class="stripe" style="background:${e.color}"></i><div class="time">${e.time?esc(e.time):'ganz&shy;tägig'}</div><div style="min-width:0;flex:1"><div class="t">${e.herz?'<span class="herzchen">♥</span> ':''}${esc(e.title)}${e.rep?` <span class="rep">↻ ${REP[e.rep]}</span>`:''}</div>${e.ort||e.notiz?`<div class="m">${esc([e.ort,e.notiz].filter(Boolean).join(' · '))}</div>`:''}</div></div>`;
   const dayEv=evOn(calSel);
   const upcoming=S.termine.map(e=>({...e,date:nextOcc(e,t)})).filter(e=>e.date).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,8);
   const cal=`<div class="card pad"><div class="cal-head"><button class="icon-btn" data-act="cal-prev" aria-label="Vorheriger Monat">${ic('left')}</button><b>${calMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b><button class="icon-btn" data-act="cal-next" aria-label="Nächster Monat">${ic('right')}</button></div>
     <div class="cal-grid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
-    <div class="flex" style="margin-top:10px"><button class="btn ghost sm" data-act="cal-today">Heute</button><button class="btn sm right" data-act="new-ev">${ic('plus')}Termin</button></div></div>`;
+    ${S.settings.ferien!==false?`<div class="cal-legende"><span><i class="lg-f"></i>Schulferien Bayern</span><span><i class="lg-t"></i>Feiertag</span>${(()=>{const n=naechsteFerien(t);if(!n)return '';const tage=Math.round((new Date(n[1]+'T12:00')-new Date(t+'T12:00'))/864e5);return `<span class="cal-next">${n[1]<=t?`🏖️ Jetzt: ${esc(n[0])} bis ${fmtDate(n[2],{day:'numeric',month:'numeric'})}`:`🏖️ ${esc(n[0])} in ${tage} ${tage===1?'Tag':'Tagen'}`}</span>`})()}</div>`:''}
+    <div class="flex" style="margin-top:10px"><button class="btn ghost sm" data-act="cal-today">Heute</button><button class="btn ghost sm" data-act="toggle-ferien">${S.settings.ferien===false?'🏖️ Ferien an':'🏖️ Ferien aus'}</button><button class="btn sm right" data-act="new-ev">${ic('plus')}Termin</button></div></div>`;
   return `<div class="view-head"><h2>Termine</h2><span class="sub">${upcoming.length?upcoming.length+' anstehend':''}</span></div>
   <div class="cols"><div class="sec">${cal}
     <div class="group-h" style="padding:4px 4px 0">${fmtDate(calSel,{weekday:'long',day:'numeric',month:'long'})}</div>
+    ${(()=>{const ft=feiertagAm(calSel),fe=ferienAm(calSel);return ft||fe?`<div class="card ferien-info">${ft?`<div><span class="fi-e">🎉</span><b>${esc(ft)}</b><small>Feiertag in Bayern</small></div>`:''}${fe?`<div><span class="fi-e">🏖️</span><b>${esc(fe[0])}</b><small>${esc(ferienKurz(fe))}</small></div>`:''}</div>`:''})()}
     ${dayEv.length?`<div class="card list">${dayEv.map(evRow).join('')}</div>`:`<div class="card empty" style="padding:20px"><b style="font-size:16px">Nichts geplant</b><button class="btn ghost sm" style="margin-top:8px" data-act="new-ev">${ic('plus')}Termin an diesem Tag</button></div>`}
   </div><div class="side sec"><div class="group-h" style="padding:4px 4px 0">Als Nächstes</div>
     ${upcoming.length?`<div class="card list">${upcoming.map(e=>evRow(e).replace('<div class="time">',`<div class="time" style="min-width:58px">${fmtDate(e.date,{day:'numeric',month:'short'})}<br>`)).join('')}</div>`:`<div class="card empty" style="padding:20px">Keine anstehenden Termine.</div>`}
@@ -2292,6 +2336,7 @@ document.addEventListener('click',async e=>{
     case'rezept-add':{const z=rezeptZeilen(val('rezeptTxt'));if(!z.length){toast('Keine neuen Zutaten gefunden');break}
       zaehl('rezept');for(const n of z.reverse())addItem(n,'');closeSheet();render();toast(`${z.length} ${z.length===1?'Zutat':'Zutaten'} auf der Liste ✿`);break}
     case'liebe-zu':{S.liebeZu=todayIso();save();const c=b.closest('.lv');if(c){c.classList.add('weg');setTimeout(render,320)}else render();break}
+    case'toggle-ferien':S.settings.ferien=S.settings.ferien===false;save();render();break;
     case'set-aview':S.settings.angView=b.dataset.v;save();render();break;
     case'set-plad':S.settings.prospLaden=b.dataset.v;PR.limit=60;PR.q='';save();render();$('#main').scrollTop=0;break;
     case'set-pzeit':S.settings.prospZeit=b.dataset.v;S.settings.prospZeitTag=todayIso();PR.limit=60;save();render();break;
