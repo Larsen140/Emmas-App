@@ -1,12 +1,12 @@
-name: Montags-Start Angebote
+name: Angebote Morgen-Start
 
-# Extra-Zeitplan nur für die Wochenwende: Sonntagabend und Montagfrüh mehrmals.
+# Extra-Zeitplan: jeden Morgen mehrmals (Prospekte des Tages) und Sonntagabend (Merkliste für die neue Woche).
 # GitHub startet Zeitpläne oft verspätet oder lässt einzelne aus – mehrere Versuche machen es zuverlässiger.
 # Jeder Lauf prüft nur, ob etwas fehlt (scripts/auftrag.py) – doppelt laufen schadet nicht. Ohne Claude, kostenlos.
 on:
   schedule:
+    - cron: "11 4,5,6,8 * * *"    # jeden Tag 5:11, 6:11, 7:11, 9:11 (Winterzeit)
     - cron: "23 17,19,21 * * 0"   # Sonntag 18:23, 20:23, 22:23 (Winterzeit)
-    - cron: "11 3,4,5,6 * * 1"    # Montag 4:11, 5:11, 6:11, 7:11 (Winterzeit)
   workflow_dispatch:
 
 permissions:
