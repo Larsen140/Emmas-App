@@ -575,8 +575,8 @@ nav.tabs{isolation:isolate}
 <script>
 'use strict';
 /* ---------- Grundlagen ---------- */
-const VERSION='2.13';
-const BUILD='2026-11-29-2230'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
+const VERSION='2.13.1';
+const BUILD='2026-12-02-1000'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
 const KEY='emmas-planner-v1';
 const DEFAULT_REPO='Larsen140/emmas-app-daten';
 const LAEDEN={aldi:['Aldi Süd','#2f62b3'],lidl:['Lidl','#e3a600'],hit:['HIT','#e05a2b'],edeka:['Edeka','#2b7f8f'],rewe:['REWE','#c41a2a'],dm:['dm','#7a52a8'],rossmann:['Rossmann','#c0306f'],orterer:['Orterer','#1f7a3d'],netto:['Netto','#f5c400']};
@@ -600,6 +600,11 @@ const GLOWS={aus:'Aus',sanft:'Sanft',akzent:'Akzent',sonne:'Sonnenuntergang',pas
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 const EV_COLORS=['#a8754f','#c06b7a','#6a8c66','#8770b4','#c38419','#4f86b0'];
 const UPDATES=[
+  {v:'2.13.1',d:'02.12.2026',t:'Fehlerbehebungen',items:[
+    ['Behoben','Die Angebote werden jetzt zuverlässig jeden Morgen von selbst aktualisiert, auch wenn du die App nicht öffnest.'],
+    ['Behoben','Die Merkliste-Preise für die neue Woche sind schon am Montagmorgen da.'],
+    ['Behoben','Die dm-Angebote werden wieder angezeigt.'],
+    ['Behoben','Bei manchen Angeboten stand eine falsche Marke.']]},
   {v:'2.13',d:'29.11.2026',t:'Ferien im Kalender',items:[
     ['Neu','Im Kalender siehst du jetzt die Schulferien in Bayern (türkis) und die Feiertage (rot) bis 2030.'],
     ['Neu','Unter dem Kalender steht, wann die nächsten Ferien anfangen. Tippst du auf einen Tag, siehst du welche Ferien oder welcher Feiertag es ist.']]},
