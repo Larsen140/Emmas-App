@@ -31,6 +31,15 @@ jobs:
             echo "⚠️ Secrets DATA_TOKEN und/oder VAPID_PRIVATE_KEY fehlen noch im Repo Emmas-App."; echo "ok=false" >> "$GITHUB_OUTPUT"
           else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
 
+      - name: Ablaufdatum des Zugangs prüfen
+        if: steps.check.outputs.ok == 'true'
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+        run: |
+          ab=$(curl -sI -H "Authorization: Bearer $DATA_TOKEN" https://api.github.com/repos/Larsen140/emmas-app-daten | tr -d '\r' | grep -i '^github-authentication-token-expiration:' | cut -d' ' -f2- || true)
+          echo "Zugang gültig bis: ${ab:-unbegrenzt}"
+          echo "TOKEN_ABLAUF=$ab" >> "$GITHUB_ENV"
+
       - name: Daten holen
         if: steps.check.outputs.ok == 'true'
         uses: actions/checkout@v4
