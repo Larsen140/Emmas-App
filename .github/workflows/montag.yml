@@ -1,0 +1,43 @@
+name: Montags-Start Angebote
+
+# Extra-Zeitplan nur für die Wochenwende: Sonntagabend und Montagfrüh mehrmals.
+# GitHub startet Zeitpläne oft verspätet oder lässt einzelne aus – mehrere Versuche machen es zuverlässiger.
+# Jeder Lauf prüft nur, ob etwas fehlt (scripts/auftrag.py) – doppelt laufen schadet nicht. Ohne Claude, kostenlos.
+on:
+  schedule:
+    - cron: "23 17,19,21 * * 0"   # Sonntag 18:23, 20:23, 22:23 (Winterzeit)
+    - cron: "11 3,4,5,6 * * 1"    # Montag 4:11, 5:11, 6:11, 7:11 (Winterzeit)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: montag
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Daten holen
+        uses: actions/checkout@v4
+        with:
+          repository: Larsen140/emmas-app-daten
+          token: ${{ secrets.DATA_TOKEN }}
+          path: daten
+      - name: Prüfen, ob Prospekte oder Merkliste neu geladen werden müssen
+        env:
+          DATEN_ORDNER: daten
+        run: python3 daten/scripts/auftrag.py
+      - name: Auftrag speichern (startet die Aktualisierung)
+        working-directory: daten
+        run: |
+          git config user.name "Emmas Planner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prospekte-auftrag.json merkliste.json
+          if git diff --cached --quiet; then echo "Alles aktuell"; exit 0; fi
+          git commit -q -m "Montags-Start"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
+          exit 1
