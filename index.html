@@ -594,7 +594,7 @@ nav.tabs{isolation:isolate}
 'use strict';
 /* ---------- Grundlagen ---------- */
 const VERSION='2.14.0';
-const BUILD='2026-12-20-2015'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
+const BUILD='2026-12-20-2020'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
 const KEY='emmas-planner-v1';
 const DEFAULT_REPO='Larsen140/emmas-app-daten';
 const LAEDEN={aldi:['Aldi Süd','#2f62b3'],lidl:['Lidl','#e3a600'],hit:['HIT','#e05a2b'],edeka:['Edeka','#2b7f8f'],rewe:['REWE','#c41a2a'],dm:['dm','#7a52a8'],rossmann:['Rossmann','#c0306f'],orterer:['Orterer','#1f7a3d'],netto:['Netto','#f5c400']};
@@ -2132,9 +2132,9 @@ function vBayern(){
   if(n){const d=new Date(n.zeit),ms=d-Date.now(),tg=Math.max(0,Math.floor(ms/864e5)),st=Math.max(0,Math.floor(ms%864e5/36e5)),heute=bayernTag(n)===todayIso();
     const morgen=bayernTag(n)===iso(new Date(Date.now()+864e5));
     hero=`<div class="card by-hero"><small>${ms<0?'Läuft gerade':heute?'Heute':morgen?'Morgen':'Nächstes Heimspiel'}</small><div class="by-geg">FC Bayern – ${esc(n.gast)}</div>
-    <div class="by-wann">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})} · ${bayernUhr(n)} Uhr</div><div class="by-wann" style="opacity:.8;font-size:13px">${esc(n.wettbewerb||'')}${/Testspiel/.test(n.wettbewerb||'')?'':' · Allianz Arena'}</div>
+    <div class="by-wann">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})} · ${bayernUhr(n)} Uhr</div><div class="by-wann" style="opacity:.8;font-size:13px">${esc(n.wettbewerb||'')}${/Testspiel/.test(n.wettbewerb||'')?' · München':' · Allianz Arena'}</div>
     ${ms>0?`<div class="by-count"><div><b>${tg}</b><span>${tg===1?'Tag':'Tage'}</span></div><div><b>${st}</b><span>Std.</span></div></div>`:''}
-    ${(heute||morgen)&&!/Testspiel/.test(n.wettbewerb||'')?`<div style="margin-top:12px;font-size:13px;font-weight:700;opacity:.95">🚗 Rund um Fröttmaning und auf der A9 wird's voll – lieber früher los.</div>`:''}</div>`}
+    ${(heute||morgen)?`<div style="margin-top:12px;font-size:13px;font-weight:700;opacity:.95">🚗 Rund um Fröttmaning und auf der A9 wird's voll – lieber früher los.</div>`:''}</div>`}
   else hero=`<div class="card empty" style="padding:20px"><div class="em">⚽</div><b>Gerade kein Heimspiel geplant</b>Sobald neue Termine feststehen, tauchen sie hier auf.</div>`;
   const liste=BY_ANSICHT==='heim'?offen:BY_ANSICHT==='alle'?alle.filter(bayernOffen):alle.filter(x=>x.ergebnis).reverse().slice(0,12);
   let gruppen='',mon='';
