@@ -594,7 +594,7 @@ nav.tabs{isolation:isolate}
 'use strict';
 /* ---------- Grundlagen ---------- */
 const VERSION='2.14.0';
-const BUILD='2026-12-20-2020'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
+const BUILD='2026-12-20-2025'; // bei jeder Änderung hochzählen, dann lädt die App die neue Version sofort
 const KEY='emmas-planner-v1';
 const DEFAULT_REPO='Larsen140/emmas-app-daten';
 const LAEDEN={aldi:['Aldi Süd','#2f62b3'],lidl:['Lidl','#e3a600'],hit:['HIT','#e05a2b'],edeka:['Edeka','#2b7f8f'],rewe:['REWE','#c41a2a'],dm:['dm','#7a52a8'],rossmann:['Rossmann','#c0306f'],orterer:['Orterer','#1f7a3d'],netto:['Netto','#f5c400']};
@@ -621,7 +621,7 @@ const UPDATES=[
   {v:'2.14.0',d:'20.12.2026',t:'Neu: FC Bayern ⚽',items:[
     ['Neu','Eigener Bayern-Tab: alle Heimspiele mit Datum, Uhrzeit, Gegner und Wettbewerb – plus Countdown bis zum nächsten Spiel.'],
     ['Neu','Der Spielplan kommt jeden Tag automatisch frisch von Flashscore, auch Ergebnisse und alle Auswärtsspiele.'],
-    ['Neu','Erinnerung am Abend vorher und am Spieltag ein paar Stunden vor Anpfiff (in den Benachrichtigungen ausschaltbar).'],
+    ['Neu','Erinnerung am Abend vorher und am Spieltag vormittags (in den Benachrichtigungen ausschaltbar).'],
     ['Neu','Heimspiele sind im Kalender rot markiert.']]},
   {v:'2.13.1',d:'02.12.2026',t:'Fehlerbehebungen',items:[
     ['Behoben','Die Angebote werden jetzt zuverlässig jeden Morgen von selbst aktualisiert, auch wenn du die App nicht öffnest.'],
@@ -2148,7 +2148,7 @@ function vBayern(){
   <div class="card pad"><div class="flex" style="flex-wrap:wrap;gap:8px">
     ${PUSH_OK?`<button class="chip" data-act="by-push" aria-pressed="${!!pushAn}">🔔 Erinnern ${pushAn?'an':'aus'}</button>`:''}
     <button class="chip" data-act="by-kal" aria-pressed="${S.settings.bayernKal!==false}">📅 Im Kalender</button></div>
-    <p class="note small" style="margin:8px 2px 0">${pushAn?'Du bekommst am Abend vorher und am Spieltag ein paar Stunden vor Anpfiff eine Mitteilung.':'Schalte die Erinnerung an, dann kommt am Abend vorher und am Spieltag eine Mitteilung.'} Spielplan von <a href="https://www.flashscore.de/team/bayern-munchen/nVp0wiqd/" target="_blank" rel="noopener">Flashscore</a>${stand?', Stand '+stand:''}.</p></div>
+    <p class="note small" style="margin:8px 2px 0">${pushAn?'Du bekommst am Abend vorher und am Spieltag vormittags eine Mitteilung.':'Schalte die Erinnerung an, dann kommt am Abend vorher und am Spieltag eine Mitteilung.'} Spielplan von <a href="https://www.flashscore.de/team/bayern-munchen/nVp0wiqd/" target="_blank" rel="noopener">Flashscore</a>${stand?', Stand '+stand:''}.</p></div>
   </div>`;
 }
 function vTermine(){
